@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:tonepak:schema:plugin-compatibility-draft-1",
+  "title": "Tonepak plug-in compatibility documents",
+  "oneOf": [
+    {"$ref": "#/$defs/summary"},
+    {"$ref": "#/$defs/featureEvidence"},
+    {"$ref": "#/$defs/inventory"}
+  ],
+  "$defs": {
+    "classIdContext": {
+      "type": "object",
+      "properties": {
+        "platform": {"enum": ["macos", "windows", "linux"]},
+        "encoding": {"enum": ["factory-bytes", "canonical-guid"]}
+      },
+      "required": ["platform", "encoding"],
+      "additionalProperties": false
+    },
+    "reference": {"$ref": "urn:tonepak:schema:directory-draft-1#/$defs/recipeRef"},
+    "localId": {"type": "string", "maxLength": 80, "pattern": "^[a-z][a-z0-9-]*$"},
+    "fingerprint": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "moduleSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "classId": {"type": "string", "pattern": "^[0-9A-F]{32}$"},
+    "version": {"type": "string", "minLength": 1, "maxLength": 80},
+    "featureId": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"},
+    "featureIds": {"type": "array", "uniqueItems": true, "maxItems": 128, "items": {"$ref": "#/$defs/featureId"}},
+    "coverage": {"enum": ["partial", "complete"]},
+    "featureRequirements": {
+      "type": "object",
+      "properties": {
+        "coverage": {"enum": ["unknown", "partial", "complete"]},
+        "required": {"$ref": "#/$defs/featureIds"},
+        "source": {"$ref": "#/$defs/featureId"}
+      },
+      "required": ["coverage", "required"],
+      "additionalProperties": false,
+      "if": {"properties": {"coverage": {"const": "unknown"}}},
+      "then": {"properties": {"required": {"maxItems": 0}, "source": false}},
+      "else": {"required": ["source"]}
+    },
+    "featureEvidence": {
+      "type": "object",
+      "properties": {
+        "format": {"const": "tonepak-feature-evidence-draft-1"},
+        "stages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "recipe": {"$ref": "#/$defs/reference"},
+              "stageId": {"$ref": "#/$defs/localId"},
+              "features": {"allOf": [{"$ref": "#/$defs/featureRequirements"}, {"properties": {"coverage": {"$ref": "#/$defs/coverage"}}}]}
+            },
+            "required": ["recipe", "stageId", "features"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["format", "stages"],
+      "additionalProperties": false
+    },
+    "mode": {"enum": ["offline", "realtime"]},
+    "sampleRate": {"type": "integer", "minimum": 1, "maximum": 768000},
+    "sampleFormat": {"enum": ["float32", "float64"]},
+    "count": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+    "pluginBlock": {"$ref": "urn:tonepak:schema:directory-draft-1#/$defs/vst3MaximumBlockFrames"},
+    "processingRequirements": {
+      "type": "object",
+      "properties": {
+        "mode": {"$ref": "#/$defs/mode"},
+        "sampleRate": {"$ref": "#/$defs/sampleRate"},
+        "sampleFormat": {"$ref": "#/$defs/sampleFormat"},
+        "inputChannels": {"$ref": "#/$defs/count"},
+        "outputChannels": {"$ref": "#/$defs/count"},
+        "eventInputBuses": {"$ref": "#/$defs/count"},
+        "eventOutputBuses": {"$ref": "#/$defs/count"},
+        "warmupFrames": {"$ref": "#/$defs/count"},
+        "latencySamples": {"$ref": "#/$defs/count"},
+        "tailSamples": {"oneOf": [
+          {"type": "integer", "minimum": 0, "maximum": 480000},
+          {"const": 4294967295}
+        ]},
+        "auxiliaryBuses": {"const": "inactive"},
+        "eventBuses": {"const": "inactive"},
+        "blockFrames": {"$ref": "urn:tonepak:schema:directory-draft-1#/$defs/vst3BlockDeclaration"},
+        "preferredBlockFrames": {"$ref": "#/$defs/pluginBlock"}
+      },
+      "required": ["mode", "sampleRate", "sampleFormat", "inputChannels", "outputChannels"],
+      "additionalProperties": false
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "format": {"const": "tonepak-compatibility-summary-draft-1"},
+        "pak": {"$ref": "#/$defs/reference"},
+        "tones": {"type": "array", "maxItems": 256, "items": {"$ref": "#/$defs/tone"}},
+        "recipes": {"type": "array", "maxItems": 256, "items": {"$ref": "#/$defs/recipe"}}
+      },
+      "required": ["format", "pak", "tones", "recipes"],
+      "additionalProperties": false
+    },
+    "tone": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "#/$defs/localId"},
+        "name": {"type": "string", "minLength": 1, "maxLength": 256},
+        "preferred": {"$ref": "#/$defs/reference"},
+        "fallbacks": {"$ref": "#/$defs/choices"},
+        "alternatives": {"$ref": "#/$defs/choices"}
+      },
+      "required": ["id", "name", "preferred", "fallbacks", "alternatives"],
+      "additionalProperties": false
+    },
+    "choices": {"type": "array", "maxItems": 16, "uniqueItems": true, "items": {"$ref": "#/$defs/reference"}},
+    "recipe": {
+      "type": "object",
+      "properties": {
+        "recipe": {"$ref": "#/$defs/reference"},
+        "completeness": {"enum": ["outline", "complete"]},
+        "designedFor": {"$ref": "urn:tonepak:schema:directory-draft-1#/$defs/designedFor"},
+        "plugins": {"type": "array", "items": {"$ref": "#/$defs/pluginRequirement"}}
+      },
+      "required": ["recipe", "completeness", "plugins"],
+      "additionalProperties": false
+    },
+    "pluginRequirement": {
+      "type": "object",
+      "properties": {
+        "stageId": {"$ref": "#/$defs/localId"},
+        "implementation": {
+          "type": "object",
+          "properties": {
+            "type": {"type": "string", "minLength": 1, "maxLength": 256},
+            "version": {"$ref": "#/$defs/version"}
+          },
+          "required": ["type", "version"],
+          "additionalProperties": false
+        },
+        "dependency": {"$ref": "urn:tonepak:schema:directory-draft-1#/$defs/vst3Dependency"},
+        "versionPolicy": {"enum": ["authored-version-only", "declared-compatibility"]},
+        "stateFingerprint": {"$ref": "#/$defs/fingerprint"},
+        "moduleSha256": {"$ref": "#/$defs/moduleSha256"},
+        "processing": {"$ref": "#/$defs/processingRequirements"},
+        "authoredGear": {"$ref": "urn:tonepak:schema:directory-draft-1#/$defs/gearRequirements"},
+        "features": {"$ref": "#/$defs/featureRequirements"}
+      },
+      "required": ["stageId", "dependency", "versionPolicy", "features"],
+      "additionalProperties": false
+    },
+    "inventory": {
+      "type": "object",
+      "properties": {
+        "format": {"const": "tonepak-compatibility-inventory-draft-1"},
+        "coverage": {"$ref": "#/$defs/coverage"},
+        "classIdContext": {"$ref": "#/$defs/classIdContext"},
+        "entries": {"type": "array", "maxItems": 1024, "items": {"$ref": "#/$defs/installedPlugin"}},
+        "processing": {"$ref": "#/$defs/hostProcessing"}
+      },
+      "required": ["format", "coverage", "entries"],
+      "additionalProperties": false
+    },
+    "installedPlugin": {
+      "type": "object",
+      "properties": {
+        "classId": {"$ref": "#/$defs/classId"},
+        "version": {"$ref": "#/$defs/version"},
+        "verified": {"type": "boolean"},
+        "source": {"enum": ["factory-class-info", "vst3-moduleinfo"]},
+        "moduleSha256": {"$ref": "#/$defs/moduleSha256"},
+        "features": {
+          "type": "object",
+          "properties": {
+            "coverage": {"$ref": "#/$defs/coverage"},
+            "source": {"$ref": "#/$defs/featureId"},
+            "available": {"$ref": "#/$defs/featureIds"},
+            "unavailable": {"$ref": "#/$defs/featureIds"}
+          },
+          "required": ["coverage", "source", "available", "unavailable"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["classId", "verified", "source"],
+      "additionalProperties": false
+    },
+    "hostProcessing": {
+      "type": "object",
+      "properties": {
+        "mode": {"$ref": "#/$defs/mode"},
+        "sampleRate": {"$ref": "#/$defs/sampleRate"},
+        "sampleFormat": {"$ref": "#/$defs/sampleFormat"},
+        "inputChannels": {"$ref": "#/$defs/count"},
+        "outputChannels": {"$ref": "#/$defs/count"},
+        "eventInputBuses": {"$ref": "#/$defs/count"},
+        "eventOutputBuses": {"$ref": "#/$defs/count"},
+        "pluginBlockFrames": {"type": "array", "minItems": 1, "maxItems": 16, "uniqueItems": true, "items": {"$ref": "#/$defs/pluginBlock"}},
+        "auxiliaryBuses": {"enum": ["inactive", "active"]},
+        "eventBuses": {"enum": ["inactive", "active"]},
+        "maximumLatencySamples": {"$ref": "#/$defs/count"},
+        "acceptsUnboundedTail": {"type": "boolean"}
+      },
+      "additionalProperties": false
+    }
+  }
+}

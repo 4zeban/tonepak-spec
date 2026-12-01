@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:tonepak:schema:vst3-inventory-draft-1",
+  "title": "Explicit trusted VST3 class inventory draft 1",
+  "$defs": {
+    "classIdContext": {
+      "type": "object",
+      "properties": {
+        "platform": {"enum": ["macos", "windows", "linux"]},
+        "encoding": {"enum": ["factory-bytes", "canonical-guid"]}
+      },
+      "required": ["platform", "encoding"],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "tonepak-vst3-inventory-draft-1"
+    },
+    "classIdContext": {"$ref": "#/$defs/classIdContext"},
+    "entries": {
+      "type": "array",
+      "maxItems": 256,
+      "items": {
+        "type": "object",
+        "properties": {
+          "classId": {
+            "type": "string",
+            "pattern": "^[0-9A-F]{32}$"
+          },
+          "moduleSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "source": {
+            "enum": [
+              "factory-class-info",
+              "vst3-moduleinfo"
+            ]
+          }
+        },
+        "required": [
+          "classId",
+          "version",
+          "verified",
+          "source"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "format",
+    "entries"
+  ],
+  "additionalProperties": false
+}

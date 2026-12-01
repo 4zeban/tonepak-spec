@@ -1,0 +1,2210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Tonepak directory profile draft 1 (provisional subset)",
+  "description": "Structure only; tools/validate.py additionally checks fingerprints, references, ancestry and resulting chains.",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "tonepak-directory-draft-1"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^urn:[a-z0-9][a-z0-9:._-]*$"
+    },
+    "revision": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "fingerprint": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "curators": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/credit"
+      },
+      "minItems": 0,
+      "maxItems": 32
+    },
+    "recipes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/recipe"
+      },
+      "minItems": 1,
+      "maxItems": 256
+    },
+    "tones": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/tone"
+      },
+      "minItems": 0,
+      "maxItems": 256
+    },
+    "resources": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 256,
+      "items": {
+        "$ref": "#/$defs/resourceMapping"
+      }
+    },
+    "redistribution": {
+      "$ref": "#/$defs/redistributionTerms"
+    },
+    "bundledIr": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "items": {"$ref": "#/$defs/bundledCabinetIr"}
+    },
+    "bundledNam": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "items": {"$ref": "#/$defs/bundledNamModel"}
+    },
+    "bundledVst3": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+        "$ref": "#/$defs/bundledVst3Variant"
+      }
+    },
+    "previews": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "items": {
+        "$ref": "#/$defs/recipePreview"
+      }
+    }
+  },
+  "required": [
+    "format",
+    "id",
+    "revision",
+    "fingerprint",
+    "name",
+    "curators",
+    "recipes",
+    "tones"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "credit": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^urn:[a-z0-9][a-z0-9:._-]*$"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "recipeRef": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^urn:[a-z0-9][a-z0-9:._-]*$"
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "fingerprint": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "fingerprint"
+      ],
+      "additionalProperties": false
+    },
+    "gearRequirements": {
+      "type": "object",
+      "properties": {
+        "coverage": {"enum": ["partial", "complete"]},
+        "required": {
+          "type": "array", "uniqueItems": true, "maxItems": 128,
+          "items": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"}
+        }
+      },
+      "required": ["coverage", "required"],
+      "additionalProperties": false
+    },
+    "designedFor": {
+      "type": "array", "minItems": 1, "maxItems": 16, "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "properties": {
+          "publisher": {"type": "string", "minLength": 1, "maxLength": 128},
+          "family": {"type": "string", "minLength": 1, "maxLength": 128},
+          "variant": {"type": "string", "minLength": 1, "maxLength": 128}
+        },
+        "required": ["publisher", "family"],
+        "additionalProperties": false
+      }
+    },
+    "outlineStage": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "gearRequirements": {"$ref": "#/$defs/gearRequirements"},
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "minItems": 0,
+          "maxItems": 16,
+          "uniqueItems": true
+        },
+        "dependencyKeys": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^[a-z][a-z0-9-]*$"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "gainStage": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "gearRequirements": {"$ref": "#/$defs/gearRequirements"},
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "minItems": 0,
+          "maxItems": 16,
+          "uniqueItems": true
+        },
+        "bypass": {
+          "type": "boolean"
+        },
+        "implementation": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/gain"
+            },
+            {
+              "$ref": "#/$defs/presetGain"
+            },
+            {
+              "$ref": "#/$defs/cabinetIr"
+            },
+            {
+              "$ref": "#/$defs/vst3ComponentState"
+            },
+            {
+              "$ref": "#/$defs/vst3StateParameter"
+            },
+            {
+              "$ref": "#/$defs/vst3ComponentStateZero"
+            },
+            {
+              "$ref": "#/$defs/vst3ComponentStateStereo"
+            },
+            {
+              "$ref": "#/$defs/vst3StateParameterZero"
+            },
+            {
+              "$ref": "#/$defs/vst3RealtimeState"
+            },
+            {"$ref": "#/$defs/vst3LiveParameters"},
+            {"$ref": "#/$defs/linearGain"},
+            {"$ref": "#/$defs/normalizedCabinetIr"},
+            {"$ref": "#/$defs/namModel"},
+            {"$ref": "#/$defs/channelMap"},
+            {
+              "$ref": "#/$defs/extension"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "bypass",
+        "implementation"
+      ],
+      "additionalProperties": false
+    },
+    "gain": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "org.tonepak.gain"
+        },
+        "version": {
+          "const": "0.1-draft.1"
+        },
+        "settings": {
+          "type": "object",
+          "properties": {
+            "gainMilliDb": {
+              "type": "integer",
+              "minimum": -120000,
+              "maximum": 24000
+            }
+          },
+          "required": [
+            "gainMilliDb"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "type",
+        "version",
+        "settings"
+      ],
+      "additionalProperties": false
+    },
+    "edit": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "set-parameter"
+            },
+            "stageId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "parameter": {
+              "const": "gainMilliDb"
+            },
+            "value": {
+              "type": "integer",
+              "minimum": -120000,
+              "maximum": 24000
+            }
+          },
+          "required": [
+            "op",
+            "stageId",
+            "parameter",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "set-vst3-parameter"
+            },
+            "gearRequirements": {"$ref": "#/$defs/gearRequirements"},
+            "stageId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "nativeId": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            "domain": {
+              "const": "normalized-millionths"
+            },
+            "value": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            }
+          },
+          "required": [
+            "op",
+            "stageId",
+            "nativeId",
+            "domain",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "replace-stage"
+            },
+            "stageId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "stage": {
+              "$ref": "#/$defs/gainStage"
+            }
+          },
+          "required": [
+            "op",
+            "stageId",
+            "stage"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "add-stage"
+            },
+            "stage": {
+              "$ref": "#/$defs/gainStage"
+            },
+            "position": {
+              "$ref": "#/$defs/stagePosition"
+            }
+          },
+          "required": [
+            "op",
+            "stage",
+            "position"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "remove-stage"
+            },
+            "stageId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[a-z][a-z0-9-]*$"
+            }
+          },
+          "required": [
+            "op",
+            "stageId"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "move-stage"
+            },
+            "stageId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "position": {
+              "$ref": "#/$defs/stagePosition"
+            }
+          },
+          "required": [
+            "op",
+            "stageId",
+            "position"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "recipe": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "recipe"
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^urn:[a-z0-9][a-z0-9:._-]*$"
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "fingerprint": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "toners": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/credit"
+              },
+              "minItems": 0,
+              "maxItems": 32
+            },
+            "completeness": {
+              "const": "complete"
+            },
+            "stages": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/gainStage"
+              },
+              "minItems": 1,
+              "maxItems": 256
+            },
+            "files": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "$ref": "#/$defs/authoredFile"
+              }
+            },
+            "dependencies": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/externalIr"
+                  },
+                  {
+                    "$ref": "#/$defs/vst3Dependency"
+                  },
+                  {"$ref": "#/$defs/externalNam"}
+                ]
+              }
+            },
+            "designedFor": {"$ref": "#/$defs/designedFor"},
+            "subject": {
+              "$ref": "#/$defs/subject"
+            },
+            "intendedScope": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 16,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              }
+            },
+            "inputGuidance": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "redistribution": {
+              "$ref": "#/$defs/redistributionTerms"
+            }
+          },
+          "required": [
+            "kind",
+            "id",
+            "revision",
+            "fingerprint",
+            "name",
+            "toners",
+            "completeness",
+            "stages"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "recipe"
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^urn:[a-z0-9][a-z0-9:._-]*$"
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "fingerprint": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "toners": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/credit"
+              },
+              "minItems": 0,
+              "maxItems": 32
+            },
+            "completeness": {
+              "const": "outline"
+            },
+            "stages": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/outlineStage"
+              },
+              "minItems": 1,
+              "maxItems": 256
+            },
+            "dependencies": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "$ref": "#/$defs/vst3Dependency"
+              }
+            },
+            "designedFor": {"$ref": "#/$defs/designedFor"},
+            "subject": {
+              "$ref": "#/$defs/subject"
+            },
+            "intendedScope": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 16,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              }
+            },
+            "inputGuidance": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "redistribution": {
+              "$ref": "#/$defs/redistributionTerms"
+            }
+          },
+          "required": [
+            "kind",
+            "id",
+            "revision",
+            "fingerprint",
+            "name",
+            "toners",
+            "completeness",
+            "stages"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "adaptation"
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^urn:[a-z0-9][a-z0-9:._-]*$"
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "fingerprint": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "toners": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/credit"
+              },
+              "minItems": 0,
+              "maxItems": 32
+            },
+            "completeness": {
+              "const": "complete"
+            },
+            "base": {
+              "$ref": "#/$defs/recipeRef",
+              "description": "Exact included outline or complete base; the final complete chain is checked semantically."
+            },
+            "edits": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/edit"
+              },
+              "minItems": 1,
+              "maxItems": 1024
+            },
+            "files": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "$ref": "#/$defs/authoredFile"
+              }
+            },
+            "dependencies": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 16,
+              "items": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/externalIr"
+                  },
+                  {
+                    "$ref": "#/$defs/vst3Dependency"
+                  },
+                  {"$ref": "#/$defs/externalNam"}
+                ]
+              }
+            },
+            "designedFor": {"$ref": "#/$defs/designedFor"},
+            "subject": {
+              "$ref": "#/$defs/subject"
+            },
+            "intendedScope": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 16,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              }
+            },
+            "inputGuidance": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "redistribution": {
+              "$ref": "#/$defs/redistributionTerms"
+            }
+          },
+          "required": [
+            "kind",
+            "id",
+            "revision",
+            "fingerprint",
+            "name",
+            "toners",
+            "completeness",
+            "base",
+            "edits"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "tone": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "preferred": {
+          "$ref": "#/$defs/recipeRef"
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "minItems": 0,
+          "maxItems": 32,
+          "uniqueItems": true
+        },
+        "recommendation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "alternatives": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/recipeRef"
+          },
+          "description": "Ordered manual choices only; no automatic substitution."
+        },
+        "fallbacks": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/recipeRef"
+          },
+          "description": "Curator order for automatic substitution, eligible only when declared compatibility is known met."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "preferred"
+      ],
+      "additionalProperties": false
+    },
+    "authoredFile": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "fingerprint": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65536
+        },
+        "redistribution": {
+          "$ref": "#/$defs/redistributionTerms"
+        }
+      },
+      "required": [
+        "key",
+        "fingerprint"
+      ],
+      "additionalProperties": false
+    },
+    "resourceMapping": {
+      "type": "object",
+      "properties": {
+        "recipe": {
+          "$ref": "#/$defs/recipeRef"
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "pattern": "^(?:[a-z0-9_-]+/)*[a-z0-9_-]+\\.(?:json|bin)$"
+        }
+      },
+      "required": [
+        "recipe",
+        "key",
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "presetGain": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "org.tonepak.gain-preset"
+        },
+        "version": {
+          "const": "0.1-draft.1"
+        },
+        "settings": {
+          "type": "object",
+          "properties": {
+            "presetKey": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "gainMilliDb": {
+              "type": "integer",
+              "minimum": -120000,
+              "maximum": 24000
+            }
+          },
+          "required": [
+            "presetKey"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "type",
+        "version",
+        "settings"
+      ],
+      "additionalProperties": false
+    },
+    "externalIr": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "kind": {
+          "const": "cabinet-ir"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "fingerprint": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 44,
+          "maximum": 16777216
+        },
+        "wav": {
+          "type": "object",
+          "properties": {
+            "encoding": {
+              "enum": [
+                "pcm",
+                "ieee-float"
+              ]
+            },
+            "channels": {
+              "const": 1
+            },
+            "sampleRate": {
+              "type": "integer",
+              "minimum": 8000,
+              "maximum": 384000
+            },
+            "bitsPerSample": {
+              "enum": [
+                16,
+                24,
+                32
+              ]
+            },
+            "frames": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4194304
+            }
+          },
+          "required": [
+            "encoding",
+            "channels",
+            "sampleRate",
+            "bitsPerSample",
+            "frames"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "encoding": {
+                    "const": "ieee-float"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "bitsPerSample": {
+                    "const": 32
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "filenameHint": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "key",
+        "kind",
+        "name",
+        "fingerprint",
+        "bytes",
+        "wav"
+      ],
+      "additionalProperties": false
+    },
+    "cabinetIr": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "org.tonepak.cabinet-ir"
+        },
+        "version": {
+          "const": "0.1-draft.1"
+        },
+        "settings": {
+          "type": "object",
+          "properties": {
+            "dependencyKey": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "gainMilliDb": {
+              "type": "integer",
+              "minimum": -120000,
+              "maximum": 24000
+            },
+            "normalization": {
+              "const": "none"
+            },
+            "channelMode": {
+              "const": "mono-per-channel"
+            }
+          },
+          "required": [
+            "dependencyKey",
+            "gainMilliDb",
+            "normalization",
+            "channelMode"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "type",
+        "version",
+        "settings"
+      ],
+      "additionalProperties": false
+    },
+    "vst3Dependency": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "kind": {
+          "const": "plugin"
+        },
+        "format": {
+          "const": "vst3"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "windowsRawClassId": {"type": "string", "pattern": "^[0-9A-F]{32}$"},
+        "classId": {
+          "type": "string",
+          "pattern": "^[0-9A-F]{32}$"
+        },
+        "authoredVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "acceptedVersions": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 32,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        }
+      },
+      "required": [
+        "key",
+        "kind",
+        "format",
+        "name",
+        "classId",
+        "authoredVersion"
+      ],
+      "additionalProperties": false
+    },
+    "vst3ComponentState": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "org.tonepak.vst3-component-state"
+        },
+        "version": {
+          "const": "0.1-draft.1"
+        },
+        "settings": {
+          "type": "object",
+          "properties": {
+            "dependencyKey": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "componentStateKey": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "processing": {
+              "type": "object",
+              "properties": {
+                "mode": {
+                  "const": "offline"
+                },
+                "sampleRate": {
+                  "const": 48000
+                },
+                "blockFrames": {
+                  "const": 128
+                },
+                "sampleFormat": {
+                  "const": "float32"
+                },
+                "inputChannels": {
+                  "const": 2
+                },
+                "outputChannels": {
+                  "const": 2
+                },
+                "latencySamples": {
+                  "const": 7
+                },
+                "tailSamples": {
+                  "const": 0
+                },
+                "warmupFrames": {
+                  "const": 4096
+                }
+              },
+              "required": [
+                "mode",
+                "sampleRate",
+                "blockFrames",
+                "sampleFormat",
+                "inputChannels",
+                "outputChannels",
+                "latencySamples",
+                "tailSamples",
+                "warmupFrames"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "dependencyKey",
+            "componentStateKey",
+            "processing"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "type",
+        "version",
+        "settings"
+      ],
+      "additionalProperties": false
+    },
+    "vst3Parameter": {
+      "type": "object",
+      "properties": {
+        "nativeId": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "domain": {
+          "const": "normalized-millionths"
+        },
+        "value": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        }
+      },
+      "required": [
+        "nativeId",
+        "domain",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "vst3StateParameter": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "org.tonepak.vst3-component-state-parameter"
+        },
+        "version": {
+          "const": "0.1-draft.1"
+        },
+        "settings": {
+          "type": "object",
+          "properties": {
+            "dependencyKey": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "componentStateKey": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "processing": {
+              "type": "object",
+              "properties": {
+                "mode": {
+                  "const": "offline"
+                },
+                "sampleRate": {
+                  "const": 48000
+                },
+                "blockFrames": {
+                  "const": 128
+                },
+                "sampleFormat": {
+                  "const": "float32"
+                },
+                "inputChannels": {
+                  "const": 2
+                },
+                "outputChannels": {
+                  "const": 2
+                },
+                "latencySamples": {
+                  "const": 7
+                },
+                "tailSamples": {
+                  "const": 0
+                },
+                "warmupFrames": {
+                  "const": 4096
+                }
+              },
+              "required": [
+                "mode",
+                "sampleRate",
+                "blockFrames",
+                "sampleFormat",
+                "inputChannels",
+                "outputChannels",
+                "latencySamples",
+                "tailSamples",
+                "warmupFrames"
+              ],
+              "additionalProperties": false
+            },
+            "parameter": {
+              "$ref": "#/$defs/vst3Parameter"
+            }
+          },
+          "required": [
+            "dependencyKey",
+            "componentStateKey",
+            "processing",
+            "parameter"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "type",
+        "version",
+        "settings"
+      ],
+      "additionalProperties": false
+    },
+    "bundledCabinetIr": {
+      "type": "object",
+      "properties": {
+        "path": {"type": "string", "maxLength": 240, "pattern": "^irs/(?:[a-z0-9_-]+/)*[a-z0-9_-]+\\.wav$"},
+        "bytes": {"type": "integer", "minimum": 44, "maximum": 4194304},
+        "fingerprint": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "notices": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {"$ref": "#/$defs/bundledVst3File"}
+        }
+      },
+      "required": ["path", "bytes", "fingerprint", "notices"],
+      "additionalProperties": false
+    },
+    "bundledNamModel": {
+      "type": "object",
+      "properties": {
+        "path": {"type": "string", "maxLength": 240, "pattern": "^models/(?:[a-z0-9_-]+/)*[a-z0-9_-]+\\.nam$"},
+        "bytes": {"type": "integer", "minimum": 1, "maximum": 2097152},
+        "fingerprint": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "notices": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {"$ref": "#/$defs/bundledVst3File"}
+        }
+      },
+      "required": ["path", "bytes", "fingerprint", "notices"],
+      "additionalProperties": false
+    },
+    "bundledVst3File": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "pattern": "^[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8388608
+        },
+        "fingerprint": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "path",
+        "bytes",
+        "fingerprint"
+      ],
+      "additionalProperties": false
+    },
+    "bundledVst3Variant": {
+      "type": "object",
+      "properties": {
+        "classId": {
+          "type": "string",
+          "pattern": "^[0-9A-F]{32}$"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "target": {
+          "enum": [
+            "macos-arm64",
+            "macos-x86_64",
+            "macos-universal",
+            "windows-x86_64"
+          ]
+        },
+        "bundle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "pattern": "^plugins/[a-z0-9_-]+/[A-Za-z0-9_-]+\\.vst3$"
+        },
+        "files": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 128,
+          "items": {
+            "$ref": "#/$defs/bundledVst3File"
+          }
+        },
+        "notices": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 24,
+          "items": {
+            "$ref": "#/$defs/bundledVst3File"
+          }
+        }
+      },
+      "required": [
+        "classId",
+        "version",
+        "target",
+        "bundle",
+        "files",
+        "notices"
+      ],
+      "additionalProperties": false
+    },
+    "vst3ComponentStateStereo": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "org.tonepak.vst3-component-state"
+        },
+        "version": {
+          "const": "0.3-draft.1"
+        },
+        "settings": {
+          "type": "object",
+          "properties": {
+            "dependencyKey": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "componentStateKey": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "processing": {
+              "type": "object",
+              "properties": {
+                "mode": {
+                  "const": "offline"
+                },
+                "sampleRate": {
+                  "const": 48000
+                },
+                "blockFrames": {
+                  "const": 128
+                },
+                "sampleFormat": {
+                  "const": "float32"
+                },
+                "inputChannels": {
+                  "const": 2
+                },
+                "outputChannels": {
+                  "const": 2
+                },
+                "warmupFrames": {
+                  "const": 4096
+                },
+                "auxiliaryBuses": {
+                  "const": "inactive"
+                },
+                "eventBuses": {
+                  "const": "inactive"
+                },
+                "latencySamples": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 16384
+                },
+                "tailSamples": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 480000
+                }
+              },
+              "required": [
+                "mode",
+                "sampleRate",
+                "blockFrames",
+                "sampleFormat",
+                "inputChannels",
+                "outputChannels",
+                "warmupFrames",
+                "auxiliaryBuses",
+                "eventBuses",
+                "latencySamples",
+                "tailSamples"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "dependencyKey",
+            "componentStateKey",
+            "processing"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "type",
+        "version",
+        "settings"
+      ],
+      "additionalProperties": false
+    },
+    "vst3ComponentStateZero": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "org.tonepak.vst3-component-state"
+        },
+        "version": {
+          "const": "0.2-draft.1"
+        },
+        "settings": {
+          "type": "object",
+          "properties": {
+            "dependencyKey": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "componentStateKey": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "processing": {
+              "type": "object",
+              "properties": {
+                "mode": {
+                  "const": "offline"
+                },
+                "sampleRate": {
+                  "const": 48000
+                },
+                "blockFrames": {
+                  "const": 128
+                },
+                "sampleFormat": {
+                  "const": "float32"
+                },
+                "inputChannels": {
+                  "const": 2
+                },
+                "outputChannels": {
+                  "const": 2
+                },
+                "latencySamples": {
+                  "const": 0
+                },
+                "tailSamples": {
+                  "const": 0
+                },
+                "warmupFrames": {
+                  "const": 4096
+                },
+                "eventInputBuses": {
+                  "const": 0
+                },
+                "eventOutputBuses": {
+                  "const": 0
+                }
+              },
+              "required": [
+                "mode",
+                "sampleRate",
+                "blockFrames",
+                "sampleFormat",
+                "inputChannels",
+                "outputChannels",
+                "latencySamples",
+                "tailSamples",
+                "warmupFrames",
+                "eventInputBuses",
+                "eventOutputBuses"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "dependencyKey",
+            "componentStateKey",
+            "processing"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "type",
+        "version",
+        "settings"
+      ],
+      "additionalProperties": false
+    },
+    "vst3StateParameterZero": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "org.tonepak.vst3-component-state-parameter"
+        },
+        "version": {
+          "const": "0.2-draft.1"
+        },
+        "settings": {
+          "type": "object",
+          "properties": {
+            "dependencyKey": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "componentStateKey": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "processing": {
+              "type": "object",
+              "properties": {
+                "mode": {
+                  "const": "offline"
+                },
+                "sampleRate": {
+                  "const": 48000
+                },
+                "blockFrames": {
+                  "const": 128
+                },
+                "sampleFormat": {
+                  "const": "float32"
+                },
+                "inputChannels": {
+                  "const": 2
+                },
+                "outputChannels": {
+                  "const": 2
+                },
+                "latencySamples": {
+                  "const": 0
+                },
+                "tailSamples": {
+                  "const": 0
+                },
+                "warmupFrames": {
+                  "const": 4096
+                },
+                "eventInputBuses": {
+                  "const": 0
+                },
+                "eventOutputBuses": {
+                  "const": 0
+                }
+              },
+              "required": [
+                "mode",
+                "sampleRate",
+                "blockFrames",
+                "sampleFormat",
+                "inputChannels",
+                "outputChannels",
+                "latencySamples",
+                "tailSamples",
+                "warmupFrames",
+                "eventInputBuses",
+                "eventOutputBuses"
+              ],
+              "additionalProperties": false
+            },
+            "parameter": {
+              "$ref": "#/$defs/vst3Parameter"
+            }
+          },
+          "required": [
+            "dependencyKey",
+            "componentStateKey",
+            "processing",
+            "parameter"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "type",
+        "version",
+        "settings"
+      ],
+      "additionalProperties": false
+    },
+    "extension": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 256,
+          "pattern": "^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)+$",
+          "not": {
+            "pattern": "^org\\.tonepak(?:\\.|$)"
+          }
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "settings": {
+          "type": "object"
+        },
+        "fileKeys": {
+          "type": "array",
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^[a-z][a-z0-9-]*$"
+          }
+        },
+        "dependencyKeys": {
+          "type": "array",
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^[a-z][a-z0-9-]*$"
+          }
+        }
+      },
+      "required": [
+        "type",
+        "version",
+        "settings",
+        "fileKeys",
+        "dependencyKeys"
+      ],
+      "additionalProperties": false
+    },
+    "stagePosition": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "at": {
+              "enum": [
+                "first",
+                "last"
+              ]
+            }
+          },
+          "required": [
+            "at"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "before": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[a-z][a-z0-9-]*$"
+            }
+          },
+          "required": [
+            "before"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "after": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[a-z][a-z0-9-]*$"
+            }
+          },
+          "required": [
+            "after"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "subject": {
+      "type": "object",
+      "properties": {
+        "artist": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "album": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "song": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "section": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      },
+      "minProperties": 1,
+      "additionalProperties": false
+    },
+    "redistributionTerms": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "standardId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9.+-]*$"
+            }
+          },
+          "required": [
+            "standardId"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "terms": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8000
+            }
+          },
+          "required": [
+            "terms"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "recipePreview": {
+      "type": "object",
+      "properties": {
+        "recipe": {
+          "$ref": "#/$defs/recipeRef"
+        },
+        "mediaType": {
+          "const": "audio/wav"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4194304
+        },
+        "fingerprint": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "pattern": "^(?:[a-z0-9_-]+/)*[a-z0-9_-]+\\.wav$"
+        },
+        "redistribution": {
+          "$ref": "#/$defs/redistributionTerms"
+        }
+      },
+      "required": [
+        "recipe",
+        "mediaType",
+        "bytes",
+        "fingerprint",
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "vst3RealtimeState": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": ["org.tonepak.vst3-initial-live-state", "org.tonepak.vst3-song-state"]
+        },
+        "version": {
+          "enum": ["0.1-draft.1", "0.2-draft.1"]
+        },
+        "settings": {
+          "type": "object",
+          "properties": {
+            "dependencyKey": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "componentStateKey": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            "processing": {
+              "type": "object",
+              "properties": {
+                "mode": {
+                  "const": "realtime"
+                },
+                "sampleRate": {
+                  "const": 48000
+                },
+                "blockFrames": {"$ref": "#/$defs/vst3BlockDeclaration"},
+                "preferredBlockFrames": {"$ref": "#/$defs/vst3MaximumBlockFrames"},
+                "sampleFormat": {
+                  "const": "float32"
+                },
+                "inputChannels": {
+                  "const": 2
+                },
+                "outputChannels": {
+                  "const": 2
+                },
+                "latencySamples": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 128
+                },
+                "tailSamples": {
+                  "enum": [0, 4294967295]
+                }
+              },
+              "required": [
+                "mode",
+                "sampleRate",
+                "sampleFormat",
+                "inputChannels",
+                "outputChannels",
+                "latencySamples",
+                "tailSamples"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "dependencyKey",
+            "componentStateKey",
+            "processing"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "type",
+        "version",
+        "settings"
+      ],
+      "if": {"properties": {"version": {"const": "0.1-draft.1"}}},
+      "then": {
+        "properties": {
+          "settings": {
+            "properties": {
+              "processing": {
+                "properties": {
+                  "blockFrames": {"const": 128},
+                  "tailSamples": {"const": 0},
+                  "preferredBlockFrames": false
+                },
+                "required": ["blockFrames"]
+              }
+            }
+          }
+        }
+      },
+      "else": {"properties": {"type": {"const": "org.tonepak.vst3-song-state"}}},
+      "additionalProperties": false
+    },
+    "vst3MaximumBlockFrames": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+    },
+    "vst3BlockDeclaration": {
+      "oneOf": [
+        {"$ref": "#/$defs/vst3MaximumBlockFrames"},
+        {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/vst3MaximumBlockFrames"}
+        },
+        {
+          "type": "object",
+          "properties": {
+            "minimum": {"$ref": "#/$defs/vst3MaximumBlockFrames"},
+            "maximum": {"$ref": "#/$defs/vst3MaximumBlockFrames"}
+          },
+          "required": ["minimum", "maximum"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "decimalAmplitude": {
+      "type": "string",
+      "maxLength": 48,
+      "pattern": "^(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?$"
+    },
+    "liveDependencyKey": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "externalNam": {
+      "type": "object",
+      "properties": {
+        "key": {"$ref": "#/$defs/liveDependencyKey"},
+        "kind": {"const": "nam-model"},
+        "name": {"type": "string", "minLength": 1, "maxLength": 256},
+        "fingerprint": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "bytes": {"type": "integer", "minimum": 1, "maximum": 2097152},
+        "sampleRate": {"const": 48000},
+        "filenameHint": {"type": "string", "minLength": 1, "maxLength": 256}
+      },
+      "required": ["key", "kind", "name", "fingerprint", "bytes", "sampleRate"],
+      "additionalProperties": false
+    },
+    "namModel": {
+      "type": "object",
+      "properties": {
+        "type": {"const": "org.tonepak.nam-model"},
+        "version": {"const": "0.1-draft.1"},
+        "settings": {
+          "type": "object",
+          "properties": {
+            "dependencyKey": {"$ref": "#/$defs/liveDependencyKey"},
+            "childIndex": {"type": "integer", "minimum": 0, "maximum": 4294967295}
+          },
+          "required": ["dependencyKey"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["type", "version", "settings"],
+      "additionalProperties": false
+    },
+    "vst3LiveParameters": {
+      "type": "object",
+      "properties": {
+        "type": {"const": "org.tonepak.vst3-live-parameters"},
+        "version": {"enum": ["0.1-draft.1", "0.2-draft.1"]},
+        "settings": {
+          "type": "object",
+          "properties": {
+            "dependencyKey": {"$ref": "#/$defs/liveDependencyKey"},
+            "moduleSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "bundleName": {"type": "string", "maxLength": 256, "pattern": "^[^/\\\\]+\\.vst3$"},
+            "initialState": {"const": "factory-default"},
+            "parameters": {
+              "type": "array",
+              "maxItems": 128,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+                  "normalizedValue": {"$ref": "#/$defs/decimalAmplitude"}
+                },
+                "required": ["id", "normalizedValue"],
+                "additionalProperties": false
+              }
+            },
+            "processing": {
+              "type": "object",
+              "properties": {
+                "blockFrames": {"$ref": "#/$defs/vst3BlockDeclaration"},
+                "preferredBlockFrames": {"$ref": "#/$defs/vst3MaximumBlockFrames"}
+              },
+              "additionalProperties": false
+            }
+          },
+          "required": ["dependencyKey", "initialState", "parameters"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["type", "version", "settings"],
+      "allOf": [{
+        "if": {"properties": {"version": {"const": "0.1-draft.1"}}},
+        "then": {"properties": {"settings": {"required": ["moduleSha256"]}}},
+        "else": {"properties": {"settings": {"not": {"required": ["moduleSha256"]}}}}
+      }],
+      "additionalProperties": false
+    },
+    "linearGain": {
+      "type": "object",
+      "properties": {
+        "type": {"const": "org.tonepak.gain"},
+        "version": {"enum": ["0.2-draft.1", "0.3-draft.1"]},
+        "settings": {
+          "type": "object",
+          "properties": {
+            "linearGain": {"$ref": "#/$defs/decimalAmplitude"},
+            "layout": {"enum": ["mono", "stereo"]}
+          },
+          "required": ["linearGain"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["type", "version", "settings"],
+      "if": {"properties": {"version": {"const": "0.3-draft.1"}}},
+      "then": {"properties": {"settings": {"required": ["layout"]}}},
+      "else": {"properties": {"settings": {"properties": {"layout": false}}}},
+      "additionalProperties": false
+    },
+    "normalizedCabinetIr": {
+      "type": "object",
+      "properties": {
+        "type": {"const": "org.tonepak.cabinet-ir"},
+        "version": {"enum": ["0.2-draft.1", "0.3-draft.1"]},
+        "settings": {
+          "type": "object",
+          "properties": {
+            "dependencyKey": {"$ref": "#/$defs/liveDependencyKey"},
+            "channelMode": {"const": "mono-per-channel"},
+            "layout": {"enum": ["mono", "stereo"]},
+            "normalizationL2Target": {"$ref": "#/$defs/decimalAmplitude"},
+            "outputGain": {"$ref": "#/$defs/decimalAmplitude"}
+          },
+          "required": ["dependencyKey", "channelMode", "normalizationL2Target", "outputGain"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["type", "version", "settings"],
+      "if": {"properties": {"version": {"const": "0.3-draft.1"}}},
+      "then": {"properties": {"settings": {"required": ["layout"]}}},
+      "else": {"properties": {"settings": {"properties": {"layout": false}}}},
+      "additionalProperties": false
+    },
+    "channelMap": {
+      "type": "object",
+      "properties": {
+        "type": {"const": "org.tonepak.channel-map"},
+        "version": {"const": "0.1-draft.1"},
+        "settings": {
+          "type": "object",
+          "properties": {"mode": {"enum": ["mono-to-stereo", "stereo-to-mono"]}},
+          "required": ["mode"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["type", "version", "settings"],
+      "additionalProperties": false
+    }
+  },
+  "$id": "urn:tonepak:schema:directory-draft-1"
+}

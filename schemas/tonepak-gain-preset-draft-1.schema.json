@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:tonepak:schema:gain-preset-draft-1",
+  "title": "Tonepak authored gain preset draft 1",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "tonepak-gain-preset-draft-1"
+    },
+    "gainMilliDb": {
+      "type": "integer",
+      "minimum": -120000,
+      "maximum": 24000
+    }
+  },
+  "required": [
+    "format",
+    "gainMilliDb"
+  ],
+  "additionalProperties": false
+}

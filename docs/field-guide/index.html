@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tonepak Field Guide</title>
+<style>
+:root { color-scheme: dark; font-family: system-ui, sans-serif; background: #0c121a; color: #f5f7fb; }
+main { max-width: 930px; margin: auto; padding: 1rem; }
+nav { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; padding: .5rem 1rem; }
+a { color: #80e2ce; text-underline-offset: .3em; }
+figure { margin: 1rem 0 2rem; }
+img { display: block; width: 100%; height: auto; }
+
+#worked-paths { padding: clamp(1rem, 3.5vw, 2.25rem); background: #101923; border: 1px solid #36495c; border-radius: 1rem; }
+#worked-paths h1 { margin: .25rem 0 .75rem; font-size: clamp(1.7rem, 3.7vw, 2.5rem); }
+.path-intro { max-width: 62ch; }
+.path-intro p, .path-flow p, .path-outcome p { color: #b4c3d3; line-height: 1.45; }
+.eyebrow { font: 500 .77rem ui-monospace, monospace; letter-spacing: .05em; }
+#worked-paths fieldset { border: 0; padding: 0; margin: 1.35rem 0; min-inline-size: 0; }
+#worked-paths legend { font-weight: 650; margin-bottom: .6rem; }
+.scenario-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.1rem), 1fr)); gap: .45rem; }
+.scenario-grid label { display: flex; align-items: center; gap: .45rem; border: 1px solid #36495c; border-radius: .55rem; padding: .55rem .65rem; min-height: 2rem; cursor: pointer; }
+.scenario-grid label:has(:checked) { color: #80e2ce; border-color: #80e2ce; background: #18363c; }
+.scenario-grid input { accent-color: #80e2ce; margin: 0; }
+.path-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; list-style: none; padding: 0; margin: 0; }
+.path-flow li, .path-outcome { --mark: #b4c3d3; border-top: 3px solid var(--mark); padding: .8rem; position: relative; background: #172330; border-radius: 0 0 .6rem .6rem; }
+.path-flow li:not(:last-child)::after { content: "→"; position: absolute; right: -.96rem; top: 2.5rem; color: #b4c3d3; }
+.path-flow [data-state="pass"], .path-outcome[data-state="pass"] { --mark: #80e2ce; }
+.path-flow [data-state="stop"], .path-outcome[data-state="stop"] { --mark: #ffcc91; }
+.path-flow [data-state="hold"], .path-outcome[data-state="hold"] { --mark: #f5df8d; }
+.path-flow [data-state="override"], .path-outcome[data-state="override"] { --mark: #c7bbff; }
+.path-outcome[data-state="fallback"] { --mark: #c7bbff; }
+.path-flow h2 { font-size: 1.1rem; margin: .45rem 0; }
+.path-flow p, .path-outcome p { margin: .45rem 0 0; }
+.path-flow .eyebrow, .path-outcome .eyebrow { color: var(--mark); }
+.path-outcome { margin-top: 1rem; }
+.path-outcome strong { display: block; margin-top: .35rem; }
+@media (max-width: 670px) {
+  .path-flow { grid-template-columns: 1fr; }
+  .path-flow li:not(:last-child)::after { content: "↓"; top: auto; right: auto; bottom: -1.05rem; left: 50%; }
+}
+</style>
+<main>
+<nav aria-label="Diagrams"><a href="#ecosystem">01 Ecosystem</a><a href="#credit">02 Adaptation and credit</a><a href="#branches">03 Recipe branches</a><a href="#installed">04 Installed plug-ins</a><a href="#worked-paths">Try the paths</a></nav>
+<figure id="ecosystem"><img alt="One format, many apps. Jules and Noor use different authoring tools and amp plug-ins. Sam curates their recipes in Night Signal.tonepak, which can go directly to a DAW, a live rig app, or a practice app. Each app checks compatibility; none needs the original editor or a shared engine or account." src="ecosystem.png"></figure>
+<figure id="credit"><img alt="Credit travels with the sound. Mira adds drive and Noor replaces the amp, both starting with Jules’s exact base recipe. Sam offers the original for Verse Rhythm, Mira’s adaptation for Chorus Crunch, and Noor’s as a fallback. Each adaptation keeps Jules’s credit, separate from Sam’s curator credit. Redistribution depends on the applicable terms." src="adaptation-and-credit.png"></figure>
+<figure id="branches"><img alt="A recipe can branch. Jules’s revision two keeps recipe ID A. Mira’s and Noor’s adaptations have new IDs B and C and stay pinned to A revision one and its fingerprint. Mira’s chain uses Amp A with more drive; Noor’s uses Amp B. Both use the same cabinet IR. Noor’s host does not need Amp A." src="recipe-branches.png"></figure>
+<figure id="installed"><img alt="The host validates the pak as data, matches a local plug-in, authorizes and prepares it, and activates only the verified result. An invalid pak is refused. Missing or unknown installations and failed preparations can lead to eligible curator fallbacks; manual alternatives require a choice." src="installed-plug-ins.png"></figure>
+<section id="worked-paths" aria-labelledby="path-title">
+<div class="path-intro">
+  <p class="eyebrow">04 / WORKED EXAMPLES</p>
+  <h1 id="path-title">Same tone. Different outcomes.</h1>
+  <p>In <em>Night Signal</em>, Chorus Crunch prefers Mira’s <strong>Chorus Drive</strong> (Amp A). Sam lists Noor’s <strong>Chorus Alt</strong> (Amp B) as an automatic fallback. A third, dry recipe is manual only. The recipe can name gear it needs and separately carry a “Designed for” label. These examples illustrate host policy, not a required UI.</p>
+</div>
+<fieldset>
+<legend>Explore a host decision</legend>
+<div class="scenario-grid">
+<label><input name="plug-path" type="radio" value="ready" checked> Ready to play</label>
+<label><input name="plug-path" type="radio" value="missing"> Amp A missing</label>
+<label><input name="plug-path" type="radio" value="wrong"> Wrong version</label>
+<label><input name="plug-path" type="radio" value="different-label"> Different edition</label>
+<label><input name="plug-path" type="radio" value="hash-unknown"> Build not verified</label>
+<label><input name="plug-path" type="radio" value="hash-wrong"> Wrong build</label>
+<label><input name="plug-path" type="radio" value="try-newer"> Try newer version</label>
+<label><input name="plug-path" type="radio" value="accept-newer"> Accept after audition</label>
+<label><input name="plug-path" type="radio" value="fail-newer"> Newer version fails</label>
+<label><input name="plug-path" type="radio" value="unverified"> Scan incomplete</label>
+<label><input name="plug-path" type="radio" value="unknown"> Unknown gear</label>
+<label><input name="plug-path" type="radio" value="locked"> Locked amp model</label>
+<label><input name="plug-path" type="radio" value="untrusted"> Load not approved</label>
+<label><input name="plug-path" type="radio" value="restore"> Preset restore fails</label>
+<label><input name="plug-path" type="radio" value="none"> Neither recipe works</label>
+<label><input name="plug-path" type="radio" value="invalid"> Invalid pak</label>
+</div>
+</fieldset>
+<div aria-live="polite" aria-atomic="true" id="path-result">
+  <ol class="path-flow">
+    <li data-state="pass"><div class="eyebrow">PAK INTEGRITY</div><h2>Valid</h2><p>The host verifies the pak and reconstructs Chorus Drive. Nothing runs yet.</p></li>
+    <li data-state="pass"><div class="eyebrow">LOCAL COMPATIBILITY</div><h2>Match found</h2><p>Amp A’s class and version match. The local installation is trusted and the required gear is available.</p></li>
+    <li data-state="pass"><div class="eyebrow">PREPARATION</div><h2>Ready to activate</h2><p>The host restores the preset and verifies the processing setup on that same local build.</p></li>
+  </ol>
+  <aside class="path-outcome" data-state="pass"><span class="eyebrow">WHAT THE USER SEES</span><strong>Chorus Crunch · Chorus Drive</strong><p>The preferred recipe plays. No fallback is needed.</p></aside>
+</div>
+</section>
+<p><a href="../field-guide.md">Text guide and worked examples</a></p>
+</main>
+<script>
+const intact = ["pass","Valid","The host verifies the pak and reconstructs Chorus Drive. Nothing runs yet."];
+const skip = ["skip","Not attempted","The host does not run Amp A for this recipe."];
+const cases = {
+  ready: [intact,
+    ["pass","Match found","Amp A’s class and version match. The local installation is trusted and the required gear is available."],
+    ["pass","Ready to activate","The host restores the preset and verifies the processing setup on that same local build."],
+    ["pass","Chorus Crunch · Chorus Drive","The preferred recipe plays. No fallback is needed."]],
+  missing: [intact,
+    ["stop","Missing in this inventory","The host checked all eligible local installs. None contains Amp A’s audio class."],skip,
+    ["fallback","Chorus Crunch · using Chorus Alt","With automatic fallback enabled, the host checks Amp B independently. It passes and prepares, so Chorus Alt plays."]],
+  wrong: [intact,
+    ["stop","Class matches, version doesn’t","Amp A 2.2.0 is installed. This recipe requires the exact authored version, 2.1.0."],skip,
+    ["fallback","Chorus Alt · Amp A 2.1.0 required for preferred","Amp B prepares and plays. The host can suggest a trusted way to get the required version, but doesn’t install it from a pak hint."]],
+  "different-label": [intact,
+    ["pass","Different label, same requirements","Chorus Drive is labeled Designed for Studio. You have Standard with the required model unlocked. The installed class and version match. The label is for browsing, not proof either way."],
+    ["pass","Ready to activate","The host restores the preset and verifies this local installation’s processing setup."],
+    ["pass","Chorus Crunch · Chorus Drive","The preferred sound is ready. No edition upgrade or fallback is needed."]],
+  "hash-unknown": [intact,
+    ["hold","Class and version match; build unknown","This recipe pins the exact plug-in build. The scan found Amp A but has no verified executable hash to compare."],skip,
+    ["hold","Can’t verify this installation","Verify the installed build or choose an eligible fallback. Amp A isn’t missing; one required check is still unknown."]],
+  "hash-wrong": [intact,
+    ["stop","Class and version match; build differs","The executable hash was verified, and it differs from the one the recipe requires."],skip,
+    ["fallback","Chorus Alt · preferred build doesn’t match","The host prepares the independent fallback. Trying a different version doesn’t bypass an exact-build requirement."]],
+  "try-newer": [intact,
+    ["stop","Authored requirement not met","The same audio class is installed at 2.2.0, but Chorus Drive requires 2.1.0. The host offers an opt-in trial, not an automatic match."],
+    ["hold","Try without committing","After the user chooses Try 2.2.0, the host prepares that trusted local copy, checks the required state or controls, gear and processing setup, and opens an audition only if preparation succeeds."],
+    ["hold","Preview with Amp A 2.2.0 · not saved","Successful preparation is not proof of the same sound. The user can keep the fallback or choose Use this version for Chorus Drive after listening."]],
+  "accept-newer": [intact,
+    ["stop","Authored requirement still not met","2.1.0 is still the declared version. Nothing changes in the Tonepak or its compatibility report."],
+    ["pass","Audition succeeded","The trusted 2.2.0 build prepared successfully. The user listened and chose to keep it."],
+    ["override","Chorus Drive · local override: Amp A 2.2.0","The host remembers this exact local build for the recipe revision and stage. The choice is reversible; a changed build or recipe needs a fresh decision."]],
+  "fail-newer": [intact,
+    ["stop","Authored requirement not met","The user opted to try the trusted local 2.2.0 build instead of the required 2.1.0."],
+    ["stop","Trial couldn’t prepare","The newer version refuses the saved state. There is nothing to audition or remember."],
+    ["fallback","Chorus Alt · newer version couldn’t load","The prepared fallback stays active. Without one, the host keeps or restores a safe route instead of activating the failed trial."]],
+  unverified: [intact,
+    ["hold","Local match unknown","The scan was incomplete, or the host can’t verify the class or version of the candidate it found."],skip,
+    ["hold","Can’t verify Amp A · rescan or choose a trusted install","In this example no fallback is ready. The host does not claim Amp A is missing or run a binary just because the name matches."]],
+  unknown: [intact,
+    ["hold","Plug-in found; gear unknown","Amp A matches. The recipe names the required model, but the host cannot establish whether it’s unlocked. That is unknown, not missing."],
+    ["skip","No automatic audition","This host doesn’t try an unknown preferred recipe unattended. A manual audition may be allowed if the plug-in itself is already trusted."],
+    ["fallback","Chorus Alt · Amp A gear not verified","Amp B independently passes and prepares. Unknown is not the same as known missing or locked."]],
+  locked: [intact,
+    ["stop","Plug-in found; model locked","The recipe itself names the required model. Trusted local evidence says it is locked, so the host can explain the refusal without a compatibility sidecar."],skip,
+    ["fallback","Chorus Alt · preferred amp model locked","Amp B independently passes and prepares. The host never substitutes Amp A’s default preset."]],
+  untrusted: [intact,
+    ["pass","Identity matches","The inspected class and version match. Matching metadata does not grant permission to execute the plug-in."],
+    ["stop","Local trust check refused","The host’s local policy does not allow this copy of Amp A to run. No instance is started."],
+    ["fallback","Chorus Alt · preferred plug-in not approved","Amp B is trusted locally and prepares independently. The pak cannot override the host’s refusal."]],
+  restore: [intact,
+    ["pass","Match found","Amp A’s local class, version, gear, and trust checks pass."],
+    ["stop","Preset restore refused","The host stages Amp A away from the active route. The plug-in refuses the verified preset bytes, so it is never activated."],
+    ["fallback","Chorus Alt · preferred preset couldn’t load","During setup, this host tries the next curator-listed recipe. Amp B checks out and prepares before the host switches."]],
+  none: [intact,
+    ["pass","Match found","Amp A matches locally."],
+    ["stop","No prepared recipe","Amp A fails to restore. The host checks Chorus Alt next, but Amp B is missing."],
+    ["stop","Chorus Crunch unavailable · choose an alternative","The host keeps the current safe route or stops the affected route. The dry recipe is offered as a manual choice, not silently played."]],
+  invalid: [
+    ["stop","Invalid pak","The included base recipe doesn’t match the fingerprint it claims."],
+    ["skip","Not checked","There is no verified recipe to resolve against the local inventory."],
+    ["skip","Not attempted","No plug-in or fallback executes from this pak."],
+    ["stop","Can’t open this pak · base fingerprint mismatch","Get an intact copy. A fallback is not a way around failed pak validation."]]
+};
+const panel = document.querySelector("#worked-paths");
+const cells = [...panel.querySelectorAll(".path-flow li"), panel.querySelector(".path-outcome")];
+panel.querySelector("fieldset").addEventListener("change", (event) => {
+  const values = cases[event.target.value];
+  if (!values) return;
+  for (const [i, [state, title, detail]] of values.entries()) {
+    const cell = cells[i];
+    cell.dataset.state = state;
+    cell.querySelector("h2, strong").textContent = title;
+    cell.querySelector("p").textContent = detail;
+  }
+});
+</script>
+</html>

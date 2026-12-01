@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:tonepak:schema:manifest-draft-1",
+  "title": "Tonepak split manifest draft 1",
+  "description": "YAML index structure; resolve local recipe paths and project to the draft-1 logical document before semantic validation.",
+  "type": "object",
+  "properties": {
+    "layout": {
+      "const": "tonepak-manifest-draft-1"
+    },
+    "id": {
+      "$ref": "urn:tonepak:schema:directory-draft-1#/properties/id"
+    },
+    "revision": {
+      "$ref": "urn:tonepak:schema:directory-draft-1#/properties/revision"
+    },
+    "fingerprint": {
+      "$ref": "urn:tonepak:schema:directory-draft-1#/properties/fingerprint"
+    },
+    "name": {
+      "$ref": "urn:tonepak:schema:directory-draft-1#/properties/name"
+    },
+    "curators": {
+      "$ref": "urn:tonepak:schema:directory-draft-1#/properties/curators"
+    },
+    "tones": {
+      "$ref": "urn:tonepak:schema:directory-draft-1#/properties/tones"
+    },
+    "recipes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 240,
+        "pattern": "^(?:[a-z0-9_-]+/)*[a-z0-9_-]+\\.json$"
+      }
+    },
+    "resources": {
+      "$ref": "urn:tonepak:schema:directory-draft-1#/properties/resources"
+    },
+    "redistribution": {
+      "$ref": "urn:tonepak:schema:directory-draft-1#/properties/redistribution"
+    },
+    "previews": {
+      "$ref": "urn:tonepak:schema:directory-draft-1#/properties/previews"
+    },
+    "bundledIr": {
+      "$ref": "urn:tonepak:schema:directory-draft-1#/properties/bundledIr"
+    },
+    "bundledNam": {
+      "$ref": "urn:tonepak:schema:directory-draft-1#/properties/bundledNam"
+    },
+    "bundledVst3": {
+      "$ref": "urn:tonepak:schema:directory-draft-1#/properties/bundledVst3"
+    }
+  },
+  "required": [
+    "layout",
+    "id",
+    "revision",
+    "fingerprint",
+    "name",
+    "curators",
+    "recipes",
+    "tones"
+  ],
+  "additionalProperties": false
+}

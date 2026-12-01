@@ -1,0 +1,6 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:tonepak:schema:recipe-draft-1",
+  "title": "Tonepak recipe side file draft 1",
+  "$ref": "urn:tonepak:schema:directory-draft-1#/$defs/recipe"
+}
