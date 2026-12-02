@@ -128,6 +128,9 @@ Optional recipe fields `subject`, `intendedScope`, `inputGuidance`, `designedFor
 belong to the exact recipe edition, including outlines and adaptations, and
 remain separate from tone recommendations and pak/asset terms.
 
+Complete recipes and adaptations may carry [optional authoring sources](authoring-sources.md).
+These are editable attachments, not playback dependencies.
+
 Allowed shapes are exclusive:
 
 | `kind` | `completeness` | Additional fields | Meaning |

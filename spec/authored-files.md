@@ -34,14 +34,15 @@ different content. The `files` array and its byte fingerprints are logical
 recipe content and participate in the recipe fingerprint. The bytes do not
 need to be embedded in the recipe JSON.
 
-Every declared key must be used by a supported file-consuming stage in its
-owning recipe, and every such stage's key must be declared there. The gain
-slice uses preset-backed gain; the component-state slice uses its own typed key.
-Several stages MAY use one declared file. An adaptation owns keys used by its
-[added](stage-edits.md) and [full replacement stage payloads](stage-replacement.md); inherited stages keep
-their existing owners and do not consume its declarations. An adaptation can
-also inherit a preset-backed stage and edit its gain; that file remains owned
-by the exact included base that declares it. Outlines cannot own files.
+Every declared key must be used by a supported file-consuming stage or declared
+as an [optional authoring source](authoring-sources.md) in its owning recipe.
+Those uses are disjoint. Every used key must be declared there. The gain slice
+uses preset-backed gain; the component-state slice uses its own typed key.
+Several stages MAY use one declared playback file. An adaptation owns keys used
+by its [added](stage-edits.md) and [full replacement stage payloads](stage-replacement.md);
+inherited stages keep their existing owners and do not consume its declarations.
+An adaptation can also inherit a preset-backed stage and edit its gain; that file
+remains owned by the exact included base that declares it. Outlines cannot own files.
 
 File fingerprints hash **raw bytes**, without JSON canonicalization or newline
 removal. Reformatting an authored preset changes its byte identity, even if it
@@ -60,7 +61,7 @@ Each mapping has exactly:
 | --- | --- |
 | `recipe` | Exact included recipe reference: ID, revision, and fingerprint. |
 | `key` | One `files` key declared by that exact recipe. |
-| `path` | Collection-relative stored `.json` preset or typed `.bin` state path. |
+| `path` | Collection-relative stored `.json` or `.bin` resource path. |
 
 Every declared file in **every included recipe**, including unoffered bases,
 MUST have exactly one mapping. Duplicate, undeclared, absent, or incorrectly

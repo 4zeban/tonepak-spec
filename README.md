@@ -41,6 +41,9 @@ The [Tonepak Field Guide](docs/field-guide.md) shows how creators share and adap
 recipes, how credit survives a branch, and how a host handles an installed
 plug-in that matches, fails to load, or needs a fallback.
 
+Creators can also include [optional editable source files](spec/authoring-sources.md)
+so others can adapt a tone in an authoring tool. Playback does not rely on those files.
+
 ## Using Tonepak in your project
 
 Start with the part that fits your app. A catalog can show tones and their
