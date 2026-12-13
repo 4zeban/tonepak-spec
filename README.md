@@ -57,10 +57,6 @@ decision, not part of opening or validating the package.
 - [Read the current format](spec/directory-profile.md) and [schemas](schemas/) to implement a reader or writer.
 - [Try the Tonepak reference tools and examples](https://github.com/4zeban/tonepak-reference) to check your implementation or get a feel for the format.
 
-Links to the optional tools and examples require access to the
-`4zeban/tonepak-reference` repository on GitHub. You can implement the
-format using the public spec and schemas alone.
-
 This is **Tonepak spec v0.5**, a draft. It covers a subset of the design, and
 different readers may support different recipe types. Original contributions
 are licensed under [GPL-3.0-only](LICENSE).
