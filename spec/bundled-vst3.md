@@ -100,6 +100,8 @@ normalized ID of a matching host-target bundle. Bundle declarations continue
 to record the actual factory bytes of their own platform. In particular,
 Windows COM-ordered factory bytes are converted to canonical GUID text for
 matching a portable recipe, unless the dependency declares an exact
-`windowsRawClassId`. Neither case rewrites the bundle declaration. A pak can
+`windowsRawClassId`. A `0.2-draft.1` song-state dependency with this field
+uses the same explicit Windows variant selection and the exact authored
+version. Neither case rewrites the bundle declaration. A pak can
 include separately verified variants for multiple targets; bundling does not
 change the recipe or remove exact file verification and host authorization.

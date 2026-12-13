@@ -88,7 +88,10 @@ An inventory may declare `classIdContext`, an object with `platform`
 `canonical-guid`). All entries in that inventory use that context.
 For portable parameter references, canonical GUID text is the recipe's normal
 identity. A Windows factory-byte inventory uses the Windows field order.
-If the recipe declares `windowsRawClassId`, use **only** that Windows identity,
+A [selectable-block song-state dependency](vst3-song-state.md#exact-identity-across-platforms)
+may also declare `windowsRawClassId`; this opts that dependency into explicit
+platform identities without changing the state or exact-version requirement.
+If an eligible dependency declares `windowsRawClassId`, use **only** that Windows identity,
 converting its representation if necessary. With no context and an explicit
 Windows override, the result is unknown: neither candidate ID may be guessed.
 With no context and no override, compare the strings as supplied (portable

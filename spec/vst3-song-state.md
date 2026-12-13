@@ -51,6 +51,18 @@ the main input as its audio source.
 Existing `0.1-draft.1` recipes continue to use the 128-frame plugin maximum.
 A player advertises support by exact type and version.
 
+## Exact identity across platforms
+
+A `0.2-draft.1` song-state dependency may declare `windowsRawClassId` when
+the same authored component state restores on a corresponding Windows class.
+On Windows use only that explicit ID, interpreted as factory bytes. On other
+platforms continue to use `classId`. If the field is omitted, the existing
+authored factory-ID interpretation remains unchanged. Never guess from a plug-in
+name, try both IDs, or accept a different version. The host still verifies the
+exact authored version and qualifies the same state bytes on the local binary,
+including the declared processing contract. This is not a guarantee of matching
+audio or access to the same installed gear.
+
 ## Use in a live chain
 
 A [live chain](live-chains.md) can include a song-state stage with the same
